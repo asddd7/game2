@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11120f">
+  <title>Abu Terakhir — prototipe soulslike</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div>
+          <p class="eyebrow">PROTOTIPE SOULSLIKE 2D</p>
+          <h1>Abu Terakhir</h1>
+        </div>
+      </div>
+      <p class="chapter">PINGGIRAN KERAJAAN <span>·</span> 01</p>
+    </header>
+
+    <section class="hud" aria-label="Status karakter">
+      <div class="meter-block">
+        <div class="meter-label"><span>VITALITAS</span><span id="health-text">100 / 100</span></div>
+        <div class="meter health-meter"><div id="health-fill" class="meter-fill"></div></div>
+      </div>
+      <div class="meter-block stamina-block">
+        <div class="meter-label"><span>STAMINA</span><span id="stamina-text">100 / 100</span></div>
+        <div class="meter stamina-meter"><div id="stamina-fill" class="meter-fill"></div></div>
+      </div>
+      <div class="souls-count"><span aria-hidden="true">◈</span><span id="souls-text">0</span></div>
+    </section>
+
+    <section class="play-area" aria-label="Arena permainan">
+      <canvas id="game" aria-label="Arena Abu Terakhir"></canvas>
+      <div id="toast" class="toast" aria-live="polite"></div>
+      <div class="area-name"><span class="area-line"></span><span>HALAMAN YANG TERLUPAKAN</span></div>
+      <div id="prompt" class="prompt" aria-live="polite"></div>
+      <div id="death-screen" class="death-screen" hidden>
+        <p class="eyebrow">NYALAMU MEREDUP</p>
+        <h2>Jatuh dalam kegelapan</h2>
+        <p>Api unggun masih menunggumu.</p>
+        <button id="respawn-button" type="button">Kembali ke api unggun <span>↵</span></button>
+      </div>
+      <div class="canvas-vignette" aria-hidden="true"></div>
+    </section>
+
+    <footer class="bottom-bar">
+      <div class="controls" aria-label="Kontrol">
+        <span><kbd>W A S D</kbd> Gerak</span>
+        <span><kbd>J</kbd> Serang</span>
+        <span><kbd>⇧</kbd> Dodge</span>
+        <span><kbd>E</kbd> Api unggun</span>
+      </div>
+      <p class="hint" id="hint">Jaga stamina. Setiap serangan punya celah.</p>
+    </footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

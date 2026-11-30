@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11120f">
-  <title>Abu Terakhir — prototipe soulslike</title>
+  <title>Abu Terakhir — dunia terbuka</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">✦</span>
         <div>
-          <p class="eyebrow">PROTOTIPE SOULSLIKE 2D</p>
+          <p class="eyebrow">ACTION RPG · DUNIA TERBUKA</p>
           <h1>Abu Terakhir</h1>
         </div>
       </div>
@@ -35,7 +35,7 @@
     <section class="play-area" aria-label="Arena permainan">
       <canvas id="game" aria-label="Arena Abu Terakhir"></canvas>
       <div id="toast" class="toast" aria-live="polite"></div>
-      <div class="area-name"><span class="area-line"></span><span>HALAMAN YANG TERLUPAKAN</span></div>
+      <div class="area-name"><span class="area-line"></span><span id="area-name-text">RIMBA ARANG</span></div>
       <div id="prompt" class="prompt" aria-live="polite"></div>
       <div id="death-screen" class="death-screen" hidden>
         <p class="eyebrow">NYALAMU MEREDUP</p>
@@ -48,12 +48,12 @@
 
     <footer class="bottom-bar">
       <div class="controls" aria-label="Kontrol">
-        <span><kbd>W A S D</kbd> Gerak</span>
+        <span><kbd>W A S D</kbd> Jelajah</span>
         <span><kbd>J</kbd> Serang</span>
         <span><kbd>⇧</kbd> Dodge</span>
         <span><kbd>E</kbd> Api unggun</span>
       </div>
-      <p class="hint" id="hint">Jaga stamina. Setiap serangan punya celah.</p>
+      <p class="hint" id="hint">Ikuti jalur setapak untuk menemukan wilayah dan api unggun.</p>
     </footer>
   </main>
   <script src="game.js"></script>

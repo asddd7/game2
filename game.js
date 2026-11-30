@@ -16,6 +16,7 @@ const CONFIG = {
   enemyDamage: 17,
   enemyNoticeRange: 330,
   enemyAttackRange: 88,
+  lockRange: 650,
 };
 
 const canvas = document.querySelector("#game");
@@ -103,8 +104,14 @@ function createEnemies() {
 let enemies = createEnemies();
 let viewportWidth = 1;
 let viewportHeight = 1;
-let cameraX = 0;
-let cameraY = 0;
+let cameraX = player.x;
+let cameraY = player.y;
+let cameraZoom = 1;
+let cameraAngle = 0;
+let cameraOrbit = 0;
+let lockedEnemy = null;
+let cameraDragging = false;
+let lastPointerX = 0;
 let lastTime = 0;
 let toastTimer = 0;
 let hitStop = 0;
@@ -203,6 +210,84 @@ function setFacing(x, y) {
   player.facingY = y / length;
 }
 
+function getMovementInput() {
+  let x = Number(keys.has("d") || keys.has("arrowright")) - Number(keys.has("a") || keys.has("arrowleft"));
+  let y = Number(keys.has("s") || keys.has("arrowdown")) - Number(keys.has("w") || keys.has("arrowup"));
+  const length = Math.hypot(x, y);
+  if (length === 0) return { x: 0, y: 0 };
+  x /= length;
+  y /= length;
+  const cos = Math.cos(cameraAngle);
+  const sin = Math.sin(cameraAngle);
+  return { x: x * cos + y * sin, y: -x * sin + y * cos };
+}
+
+function toggleLockOn() {
+  if (player.dead) return;
+  if (lockedEnemy) {
+    lockedEnemy = null;
+    showToast("Kunci target dilepas");
+    return;
+  }
+  const target = enemies
+    .filter((enemy) => enemy.alive && distance(player, enemy) <= CONFIG.lockRange)
+    .sort((a, b) => distance(player, a) - distance(player, b))[0];
+  if (!target) {
+    showToast("Tidak ada musuh dalam jangkauan");
+    return;
+  }
+  lockedEnemy = target;
+  showToast(`Target terkunci · ${target.name}`);
+}
+
+function smoothAngle(current, target, amount) {
+  const difference = Math.atan2(Math.sin(target - current), Math.cos(target - current));
+  return current + difference * amount;
+}
+
+function updateCamera(dt) {
+  if (lockedEnemy && (!lockedEnemy.alive || distance(player, lockedEnemy) > CONFIG.lockRange * 1.5)) lockedEnemy = null;
+
+  let targetX = player.x + player.facingX * 58;
+  let targetY = player.y + player.facingY * 58;
+  let targetZoom = .9;
+  let targetAngle = cameraOrbit;
+  if (lockedEnemy) {
+    const dx = lockedEnemy.x - player.x;
+    const dy = lockedEnemy.y - player.y;
+    const separation = Math.hypot(dx, dy);
+    targetX = (player.x + lockedEnemy.x) / 2;
+    targetY = (player.y + lockedEnemy.y) / 2;
+    const targetDirection = separation > 45 ? Math.atan2(dy, dx) : Math.atan2(player.facingY, player.facingX);
+    targetAngle = -Math.PI / 2 - targetDirection;
+    targetZoom = clamp(Math.min(1.12, viewportHeight * .74 / Math.max(separation, 1)), .35, 1.12);
+  }
+
+  const smoothing = 1 - Math.exp(-dt * 5.8);
+  cameraAngle = smoothAngle(cameraAngle, targetAngle, smoothing);
+  cameraZoom += (targetZoom - cameraZoom) * smoothing;
+
+  const cos = Math.cos(cameraAngle), sin = Math.sin(cameraAngle);
+  const anchorY = viewportHeight * .62;
+  let reachX = 0, reachY = 0;
+  for (const screenX of [-viewportWidth / 2, viewportWidth / 2]) {
+    for (const screenY of [-anchorY, viewportHeight - anchorY]) {
+      const worldX = (screenX * cos + screenY * sin) / cameraZoom;
+      const worldY = (-screenX * sin + screenY * cos) / cameraZoom;
+      reachX = Math.max(reachX, Math.abs(worldX));
+      reachY = Math.max(reachY, Math.abs(worldY));
+    }
+  }
+  targetX = clamp(targetX, reachX, CONFIG.worldWidth - reachX);
+  targetY = clamp(targetY, reachY, CONFIG.worldHeight - reachY);
+  cameraX += (targetX - cameraX) * smoothing;
+  cameraY += (targetY - cameraY) * smoothing;
+}
+
+function cameraReach() {
+  return Math.hypot(viewportWidth / 2, viewportHeight * .62) / cameraZoom + 80;
+}
+
 function moveActor(actor, dx, dy, radius) {
   actor.x = clamp(actor.x + dx, 38 + radius, CONFIG.worldWidth - 38 - radius);
   actor.y = clamp(actor.y + dy, 38 + radius, CONFIG.worldHeight - 38 - radius);
@@ -236,6 +321,7 @@ function startAttack() {
       hitStop = 0.045;
       if (enemy.health <= 0) {
         enemy.alive = false;
+        if (lockedEnemy === enemy) lockedEnemy = null;
         player.souls += enemy.boss ? 120 : 60;
         showToast(`${enemy.name} tumbang · +${enemy.boss ? 120 : 60} jiwa`);
       }
@@ -252,8 +338,7 @@ function startDodge() {
   player.stamina -= CONFIG.dodgeCost;
   player.dodgeTimer = CONFIG.dodgeDuration;
   player.invulnerable = CONFIG.dodgeDuration + 0.08;
-  let dx = Number(keys.has("d") || keys.has("arrowright")) - Number(keys.has("a") || keys.has("arrowleft"));
-  let dy = Number(keys.has("s") || keys.has("arrowdown")) - Number(keys.has("w") || keys.has("arrowup"));
+  let { x: dx, y: dy } = getMovementInput();
   if (dx === 0 && dy === 0) { dx = player.facingX; dy = player.facingY; }
   const length = Math.hypot(dx, dy) || 1;
   player.dodgeX = dx / length;
@@ -272,6 +357,7 @@ function useBonfire() {
   player.x = fire.x;
   player.y = fire.y - 62;
   enemies = createEnemies();
+  lockedEnemy = null;
   particles = [];
   showToast("Api unggun menyala kembali · musuh terbangun");
   updateHud();
@@ -294,6 +380,7 @@ function respawn() {
   player.attackCooldown = 0;
   player.attackTimer = 0;
   enemies = createEnemies();
+  lockedEnemy = null;
   updateHud();
   showToast("Kamu kembali dari api unggun");
 }
@@ -305,11 +392,27 @@ window.addEventListener("keydown", (event) => {
   if (event.repeat) return;
   if (key === "j" || key === " ") startAttack();
   if (key === "shift") startDodge();
+  if (key === "q") toggleLockOn();
   if (key === "e") useBonfire();
   if (key === "enter" && player.dead) respawn();
 });
 window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
 window.addEventListener("blur", () => keys.clear());
+canvas.addEventListener("pointerdown", (event) => {
+  if (event.button !== 2) return;
+  cameraDragging = true;
+  lastPointerX = event.clientX;
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener("pointermove", (event) => {
+  if (!cameraDragging) return;
+  const delta = event.clientX - lastPointerX;
+  lastPointerX = event.clientX;
+  if (!lockedEnemy) cameraOrbit += delta * .006;
+});
+canvas.addEventListener("pointerup", () => { cameraDragging = false; });
+canvas.addEventListener("pointercancel", () => { cameraDragging = false; });
+canvas.addEventListener("contextmenu", (event) => event.preventDefault());
 document.querySelector("#respawn-button").addEventListener("click", respawn);
 
 function update(dt) {
@@ -326,16 +429,12 @@ function update(dt) {
   player.invulnerable = Math.max(0, player.invulnerable - dt);
   player.stamina = Math.min(CONFIG.playerMaxStamina, player.stamina + CONFIG.staminaRegen * dt);
 
-  let dx = Number(keys.has("d") || keys.has("arrowright")) - Number(keys.has("a") || keys.has("arrowleft"));
-  let dy = Number(keys.has("s") || keys.has("arrowdown")) - Number(keys.has("w") || keys.has("arrowup"));
-  const length = Math.hypot(dx, dy);
-  if (length > 0) {
-    dx /= length;
-    dy /= length;
-    if (player.dodgeTimer <= 0) setFacing(dx, dy);
+  const movement = getMovementInput();
+  if (movement.x !== 0 || movement.y !== 0) {
+    if (player.dodgeTimer <= 0 && !lockedEnemy) setFacing(movement.x, movement.y);
     const speed = player.dodgeTimer > 0 ? CONFIG.dodgeSpeed : CONFIG.playerSpeed;
-    const moveX = player.dodgeTimer > 0 ? player.dodgeX : dx;
-    const moveY = player.dodgeTimer > 0 ? player.dodgeY : dy;
+    const moveX = player.dodgeTimer > 0 ? player.dodgeX : movement.x;
+    const moveY = player.dodgeTimer > 0 ? player.dodgeY : movement.y;
     moveActor(player, moveX * speed * dt, moveY * speed * dt, player.radius);
   } else if (player.dodgeTimer > 0) {
     moveActor(player, player.dodgeX * CONFIG.dodgeSpeed * dt, player.dodgeY * CONFIG.dodgeSpeed * dt, player.radius);
@@ -404,10 +503,8 @@ function update(dt) {
   for (const particle of particles) particle.life -= dt;
   particles = particles.filter((particle) => particle.life > 0);
 
-  const viewW = viewportWidth;
-  const viewH = viewportHeight;
-  cameraX = clamp(player.x - viewW / 2, 0, CONFIG.worldWidth - viewW);
-  cameraY = clamp(player.y - viewH / 2, 0, CONFIG.worldHeight - viewH);
+  if (lockedEnemy) setFacing(lockedEnemy.x - player.x, lockedEnemy.y - player.y);
+  updateCamera(dt);
   const nearbyFire = bonfires.find((fire) => distance(player, fire) < 112);
   prompt.innerHTML = nearbyFire ? `<kbd>E</kbd> Beristirahat · ${nearbyFire.name}` : "";
   const region = getRegion(player.x, player.y);
@@ -419,8 +516,6 @@ function update(dt) {
   updateHud();
 }
 
-function worldToScreen(x, y) { return { x: x - cameraX, y: y - cameraY }; }
-
 function drawPolyline(points) {
   ctx.beginPath();
   ctx.moveTo(points[0].x, points[0].y);
@@ -428,22 +523,13 @@ function drawPolyline(points) {
 }
 
 function drawTerrain() {
-  const base = ctx.createLinearGradient(0, 0, viewportWidth, viewportHeight);
-  base.addColorStop(0, "#566047");
-  base.addColorStop(.52, "#46513e");
-  base.addColorStop(1, "#3c4939");
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, viewportWidth, viewportHeight);
-
-  ctx.save();
-  ctx.translate(-cameraX, -cameraY);
-
   // Variasi tanah lembut membantu memecah bidang warna tanpa pola ubin.
   const tile = 128;
-  const startX = Math.floor(cameraX / tile) * tile;
-  const startY = Math.floor(cameraY / tile) * tile;
-  for (let y = startY; y < cameraY + viewportHeight + tile; y += tile) {
-    for (let x = startX; x < cameraX + viewportWidth + tile; x += tile) {
+  const reach = cameraReach();
+  const startX = Math.floor((cameraX - reach) / tile) * tile;
+  const startY = Math.floor((cameraY - reach) / tile) * tile;
+  for (let y = startY; y < cameraY + reach + tile; y += tile) {
+    for (let x = startX; x < cameraX + reach + tile; x += tile) {
       const seed = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
       ctx.fillStyle = seed > .5 ? "rgba(185,174,125,.035)" : "rgba(14,22,15,.045)";
       ctx.beginPath(); ctx.ellipse(x + seed * tile, y + (1 - seed) * tile, 48 + seed * 45, 28 + seed * 32, seed * 3, 0, Math.PI * 2); ctx.fill();
@@ -471,7 +557,7 @@ function drawTerrain() {
   drawBridge(2900, 2640);
 
   for (const detail of scenery.details) {
-    if (detail.x < cameraX - 8 || detail.x > cameraX + viewportWidth + 8 || detail.y < cameraY - 8 || detail.y > cameraY + viewportHeight + 8) continue;
+    if (detail.x < cameraX - reach || detail.x > cameraX + reach || detail.y < cameraY - reach || detail.y > cameraY + reach) continue;
     if (distanceToPath(detail.x, detail.y, trail) < 54 || distanceToPath(detail.x, detail.y, creek) < 42) continue;
     if (detail.type < .55) {
       ctx.strokeStyle = "rgba(190,194,139,.27)"; ctx.lineWidth = 1.2;
@@ -484,7 +570,6 @@ function drawTerrain() {
   }
 
   drawLandmarks();
-  ctx.restore();
 }
 
 function drawBridge(x, y) {
@@ -502,7 +587,8 @@ function drawBridge(x, y) {
 }
 
 function drawTree(tree) {
-  if (tree.x < cameraX - 60 || tree.x > cameraX + viewportWidth + 60 || tree.y < cameraY - 60 || tree.y > cameraY + viewportHeight + 60) return;
+  const reach = cameraReach();
+  if (tree.x < cameraX - reach || tree.x > cameraX + reach || tree.y < cameraY - reach || tree.y > cameraY + reach) return;
   const size = tree.size;
   ctx.fillStyle = "rgba(16,22,16,.29)";
   ctx.beginPath(); ctx.ellipse(tree.x + 5, tree.y + size * .56, size * 1.08, size * .68, 0, 0, Math.PI * 2); ctx.fill();
@@ -541,7 +627,7 @@ function drawLandmarks() {
 }
 
 function drawBonfire(fire) {
-  const p = worldToScreen(fire.x, fire.y);
+  const p = fire;
   const pulse = 0.84 + Math.sin(elapsed * 5) * 0.08;
   const glow = ctx.createRadialGradient(p.x, p.y - 12, 2, p.x, p.y - 12, 100 * pulse);
   glow.addColorStop(0, "rgba(231,135,63,.34)");
@@ -568,7 +654,7 @@ function drawHealthBar(entity, x, y) {
 
 function drawEnemy(enemy) {
   if (!enemy.alive) return;
-  const p = worldToScreen(enemy.x, enemy.y);
+  const p = { x: enemy.x, y: enemy.y };
   const boss = enemy.boss;
   const scale = boss ? 1.2 : 1;
   ctx.save(); ctx.translate(p.x, p.y);
@@ -588,12 +674,18 @@ function drawEnemy(enemy) {
   // Pedang sederhana menonjol dari sisi tubuh.
   ctx.strokeStyle = "#b2a88f"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(17,9); ctx.lineTo(24,-17); ctx.stroke();
   ctx.strokeStyle = "#625d50"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(12,7); ctx.lineTo(22,10); ctx.stroke();
+  if (enemy === lockedEnemy) {
+    const pulse = 1 + Math.sin(elapsed * 5) * .08;
+    ctx.strokeStyle = "rgba(230,190,119,.88)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 2, 31 * pulse, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#f0d29a"; ctx.beginPath(); ctx.arc(0, -31, 3, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.restore();
   drawHealthBar(enemy, p.x, p.y - (boss ? 42 : 35));
 }
 
 function drawPlayer() {
-  const p = worldToScreen(player.x, player.y);
+  const p = { x: player.x, y: player.y };
   const flicker = player.invulnerable > 0 && Math.floor(elapsed * 22) % 2 === 0;
   ctx.save(); ctx.translate(p.x, p.y);
   if (flicker) ctx.globalAlpha = .45;
@@ -619,7 +711,7 @@ function drawPlayer() {
 
 function drawParticles() {
   for (const particle of particles) {
-    const p = worldToScreen(particle.x, particle.y);
+    const p = { x: particle.x, y: particle.y };
     const alpha = particle.life / particle.maxLife;
     ctx.globalAlpha = alpha;
     ctx.fillStyle = particle.color;
@@ -644,6 +736,18 @@ function drawMinimap() {
   };
   mapPath(creek); ctx.strokeStyle = "rgba(112,150,141,.78)"; ctx.lineWidth = 3; ctx.stroke();
   mapPath(trail); ctx.strokeStyle = "rgba(197,172,123,.8)"; ctx.lineWidth = 2; ctx.stroke();
+  const cos = Math.cos(cameraAngle), sin = Math.sin(cameraAngle);
+  const viewCorners = [];
+  for (const screenY of [-viewportHeight * .62, viewportHeight * .38]) {
+    for (const screenX of [-viewportWidth / 2, viewportWidth / 2]) {
+      viewCorners.push({
+        x: cameraX + (screenX * cos + screenY * sin) / cameraZoom,
+        y: cameraY + (-screenX * sin + screenY * cos) / cameraZoom,
+      });
+    }
+  }
+  const orderedCorners = [viewCorners[0], viewCorners[1], viewCorners[3], viewCorners[2]];
+  mapPath(orderedCorners); ctx.closePath(); ctx.strokeStyle = "rgba(238,232,210,.62)"; ctx.lineWidth = 1; ctx.stroke();
   for (const fire of bonfires) {
     const p = mapPoint(fire); ctx.fillStyle = "#e49a52"; ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2); ctx.fill();
   }
@@ -655,18 +759,31 @@ function drawMinimap() {
 
 function render() {
   ctx.clearRect(0, 0, viewportWidth, viewportHeight);
+  const ground = ctx.createLinearGradient(0, 0, viewportWidth, viewportHeight);
+  ground.addColorStop(0, "#566047"); ground.addColorStop(.52, "#46513e"); ground.addColorStop(1, "#3c4939");
+  ctx.fillStyle = ground; ctx.fillRect(0, 0, viewportWidth, viewportHeight);
+
+  ctx.save();
+  ctx.translate(viewportWidth / 2, viewportHeight * .62);
+  ctx.rotate(cameraAngle);
+  ctx.scale(cameraZoom, cameraZoom);
+  ctx.translate(-cameraX, -cameraY);
   drawTerrain();
+
   const renderables = [];
+  const reach = cameraReach();
   for (const tree of scenery.trees) {
-    if (tree.x < cameraX - 60 || tree.x > cameraX + viewportWidth + 60 || tree.y < cameraY - 60 || tree.y > cameraY + viewportHeight + 60) continue;
-    renderables.push({ depth: tree.y + tree.size * .72, draw: () => drawTree(tree) });
+    if (tree.x < cameraX - reach || tree.x > cameraX + reach || tree.y < cameraY - reach || tree.y > cameraY + reach) continue;
+    renderables.push({ depth: (tree.x - cameraX) * Math.sin(cameraAngle) + (tree.y + tree.size * .72 - cameraY) * Math.cos(cameraAngle), draw: () => drawTree(tree) });
   }
-  for (const fire of bonfires) renderables.push({ depth: fire.y + 12, draw: () => drawBonfire(fire) });
-  for (const enemy of enemies) if (enemy.alive) renderables.push({ depth: enemy.y, draw: () => drawEnemy(enemy) });
-  renderables.push({ depth: player.y, draw: drawPlayer });
+  const depthOf = (x, y) => (x - cameraX) * Math.sin(cameraAngle) + (y - cameraY) * Math.cos(cameraAngle);
+  for (const fire of bonfires) renderables.push({ depth: depthOf(fire.x, fire.y + 12), draw: () => drawBonfire(fire) });
+  for (const enemy of enemies) if (enemy.alive) renderables.push({ depth: depthOf(enemy.x, enemy.y), draw: () => drawEnemy(enemy) });
+  renderables.push({ depth: depthOf(player.x, player.y), draw: drawPlayer });
   renderables.sort((a, b) => a.depth - b.depth);
   for (const item of renderables) item.draw();
   drawParticles();
+  ctx.restore();
   drawMinimap();
 }
 

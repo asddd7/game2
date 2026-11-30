@@ -16,6 +16,8 @@ Game berjalan langsung di browser modern tanpa dependensi atau proses build.
 | --- | --- |
 | `W A S D` atau tombol panah | Bergerak dan menjelajah |
 | `J` atau `Spasi` | Menyerang ke arah hadap |
+| `Q` | Mengunci atau melepas target terdekat; kamera membingkai pertarungan |
+| Klik kanan + geser | Memutar kamera saat menjelajah |
 | `Shift` | Dodge; jika diam, dodge ke arah hadap |
 | `E` | Beristirahat di api unggun terdekat |
 | `Enter` | Kembali setelah kalah |
@@ -25,6 +27,7 @@ Setiap serangan dan dodge menggunakan stamina. Musuh memberi tanda sebelum menye
 ## Isi dunia
 
 - Peta luas dengan kamera yang mengikuti karakter
+- Kamera halus dengan look-ahead; kunci target memutar dan memperbesar bingkai pertarungan
 - Hutan, jalur tanah, sungai dangkal, jembatan, rawa, dan reruntuhan yang digambar langsung di kanvas
 - Wilayah yang berganti nama saat ditemukan dan minimap untuk membantu orientasi
 - Enam api unggun sebagai tempat memulihkan diri dan titik kembali

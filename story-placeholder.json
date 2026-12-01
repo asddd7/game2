@@ -1,0 +1,300 @@
+{
+  "formatVersion": 1,
+  "title": "Abu Terakhir - Placeholder Cerita dan Cutscene",
+  "locale": "id-ID",
+  "purpose": "Katalog contoh naskah dan event untuk dikembangkan menjadi sistem cerita/cutscene. File ini belum dimuat oleh game.",
+  "howToUse": [
+    "Pilih event yang sesuai dengan trigger permainan, lalu ubah judul, syarat, dialog, dan aksi panggungnya.",
+    "Gunakan {player}, {region}, {bonfire}, {enemy}, dan {souls} sebagai placeholder nilai dinamis.",
+    "Beat type narration/dialogue adalah teks cerita; action dan camera adalah arahan untuk sistem cutscene yang kelak dibuat.",
+    "Setiap event bertanda future_hook adalah ide untuk fitur yang belum ada di game.",
+    "Gunakan oncePerSave agar event cerita penting tidak diputar ulang setiap kali pemain memicu event yang sama."
+  ],
+  "beatTypes": {
+    "narration": "Narasi tanpa karakter tertentu.",
+    "dialogue": "Dialog karakter; speaker adalah nama yang ditampilkan.",
+    "action": "Arahan aksi atau animasi karakter, bukan kode yang dijalankan.",
+    "camera": "Arahan framing kamera, belum dijalankan oleh game.",
+    "choice": "Pilihan pemain untuk cabang dialog/cerita di masa depan."
+  },
+  "events": [
+    {
+      "id": "game.new_game",
+      "status": "existing_hook",
+      "trigger": "Sesudah pemain memilih Mulai Baru dan dunia siap.",
+      "oncePerSave": true,
+      "example": {
+        "title": "Abu yang Terakhir",
+        "stage": "Fade dari hitam. Tampilkan pemain di dekat Perkemahan Tepi Hutan.",
+        "beats": [
+          { "type": "camera", "text": "Kamera perlahan mendekati sosok pemain dari belakang." },
+          { "type": "narration", "speaker": "Narator", "text": "Ketika lonceng terakhir berhenti berbunyi, abu menutupi jalan pulang." },
+          { "type": "dialogue", "speaker": "Suara dari bara", "text": "Jika kau masih mengingat namamu, carilah api yang belum padam." },
+          { "type": "action", "text": "Pemain menoleh ke arah hutan; kendali dikembalikan kepada pemain." }
+        ]
+      }
+    },
+    {
+      "id": "game.continue",
+      "status": "existing_hook",
+      "trigger": "Sesudah data simpan berhasil dimuat.",
+      "oncePerSave": false,
+      "example": {
+        "title": "Ingatan Bara",
+        "stage": "Tampilkan singkat lokasi dan api unggun tersimpan; jangan mengulang pembukaan cerita.",
+        "beats": [
+          { "type": "narration", "speaker": "Narator", "text": "Bara itu mengingat langkahmu. Perjalanan belum selesai." },
+          { "type": "action", "text": "Tampilkan nama wilayah {region}, lalu lanjutkan permainan." }
+        ]
+      }
+    },
+    {
+      "id": "world.region_discovered",
+      "status": "existing_hook",
+      "trigger": "Saat getRegion berubah karena pemain memasuki wilayah baru.",
+      "oncePerSave": true,
+      "placeholders": {
+        "regions": [
+          "Rimba Arang",
+          "Lembah Sungai",
+          "Reruntuhan Kerajaan",
+          "Jalur Pemburu",
+          "Jembatan Tua",
+          "Dataran Kelabu",
+          "Rawa Terlupakan",
+          "Tebing Lumut",
+          "Hutan Sunyi"
+        ]
+      },
+      "example": {
+        "title": "Nama yang Tertinggal",
+        "stage": "Tampilkan judul wilayah di layar; cutscene singkat opsional pada penemuan pertama.",
+        "beats": [
+          { "type": "camera", "text": "Tahan gerakan kamera sejenak, lalu arahkan pandangan ke landmark {region}." },
+          { "type": "narration", "speaker": "Narator", "text": "{region}. Dahulu tempat ini punya nama lain, tetapi tak seorang pun tersisa untuk mengucapkannya." }
+        ]
+      }
+    },
+    {
+      "id": "bonfire.discovered",
+      "status": "existing_hook",
+      "trigger": "Pertama kali pemain mendekati api unggun dan prompt interaksi muncul.",
+      "oncePerSave": true,
+      "placeholders": {
+        "bonfires": [
+          "Perkemahan Tepi Hutan",
+          "Perapian Pemburu",
+          "Pos Jembatan Tua",
+          "Halaman Reruntuhan",
+          "Tebing Berlumut",
+          "Rawa yang Sunyi"
+        ]
+      },
+      "example": {
+        "title": "Bara di Tengah Sunyi",
+        "stage": "Jangan menghentikan permainan; cukup mainkan teks kecil dan efek bara.",
+        "beats": [
+          { "type": "action", "text": "Api unggun {bonfire} menyala sedikit lebih terang saat pemain mendekat." },
+          { "type": "narration", "speaker": "Narator", "text": "Di antara batu dingin, seseorang menjaga nyala ini agar tidak dilupakan." }
+        ]
+      }
+    },
+    {
+      "id": "bonfire.rested",
+      "status": "existing_hook",
+      "trigger": "Sesudah pemain beristirahat dan api unggun mengatur titik kembali.",
+      "oncePerSave": false,
+      "example": {
+        "title": "Janji pada Api",
+        "stage": "Tampilkan sebentar setelah kesehatan dan stamina pulih.",
+        "beats": [
+          { "type": "action", "text": "Pemain duduk di dekat {bonfire}; bara berputar tertiup angin." },
+          { "type": "dialogue", "speaker": "Suara dari bara", "text": "Beristirahatlah. Jalan berikutnya tidak akan menjadi lebih ringan." },
+          { "type": "narration", "speaker": "Narator", "text": "Api ini akan menunggumu jika kau jatuh." }
+        ]
+      }
+    },
+    {
+      "id": "enemy.encounter",
+      "status": "existing_hook",
+      "trigger": "Saat musuh biasa pertama kali menyadari atau mendekati pemain.",
+      "oncePerSave": false,
+      "example": {
+        "title": "Langkah di Balik Kabut",
+        "stage": "Tidak mengunci kendali; dialog pendek agar pemain tetap bisa bertarung.",
+        "beats": [
+          { "type": "action", "text": "{enemy} menoleh dan mengangkat senjatanya." },
+          { "type": "dialogue", "speaker": "{enemy}", "text": "Tak ada jalan melewati abu. Hanya jalan kembali." },
+          { "type": "narration", "speaker": "Narator", "text": "Penjaga itu bergerak sebelum gema suaranya lenyap." }
+        ]
+      }
+    },
+    {
+      "id": "boss.encounter",
+      "status": "existing_hook",
+      "trigger": "Saat boss mulai mengejar atau menyerang pemain untuk pertama kali.",
+      "oncePerSave": true,
+      "placeholders": {
+        "bosses": [
+          "Penjaga Jembatan",
+          "Ksatria Reruntuhan",
+          "Penjaga Rawa"
+        ]
+      },
+      "example": {
+        "title": "Penjaga yang Tak Berlutut",
+        "stage": "Opsional: jeda singkat, tampilkan nama boss, lalu kembalikan kendali.",
+        "beats": [
+          { "type": "camera", "text": "Rendahkan kamera dan bingkai {enemy} di antara pemain dan landmark." },
+          { "type": "action", "text": "{enemy} menghantamkan senjatanya ke tanah. Debu menyapu arena." },
+          { "type": "dialogue", "speaker": "{enemy}", "text": "Aku bersumpah menjaga gerbang ini. Bahkan setelah kerajaan mati." },
+          { "type": "narration", "speaker": "Narator", "text": "Sumpah lama itu kini menjadi rantai." }
+        ]
+      }
+    },
+    {
+      "id": "enemy.defeated",
+      "status": "existing_hook",
+      "trigger": "Saat health musuh biasa mencapai nol.",
+      "oncePerSave": false,
+      "example": {
+        "title": "Debu Kembali ke Debu",
+        "stage": "Tampilkan teks singkat, tanpa menghentikan animasi atau pertempuran.",
+        "beats": [
+          { "type": "action", "text": "{enemy} jatuh dan perlahan terurai menjadi abu." },
+          { "type": "narration", "speaker": "Narator", "text": "Jiwa yang terikat pada baju zirah itu akhirnya bebas." },
+          { "type": "action", "text": "Tampilkan hadiah {souls} jiwa." }
+        ]
+      }
+    },
+    {
+      "id": "boss.defeated",
+      "status": "existing_hook",
+      "trigger": "Saat boss mencapai nol health.",
+      "oncePerSave": true,
+      "example": {
+        "title": "Gerbang Tanpa Penjaga",
+        "stage": "Berikan jeda emosional singkat; sesudahnya pemain tetap bebas menjelajah.",
+        "beats": [
+          { "type": "action", "text": "{enemy} menurunkan senjata. Cahaya redup muncul dari celah zirahnya." },
+          { "type": "dialogue", "speaker": "{enemy}", "text": "Akhirnya... aku boleh berhenti menjaga." },
+          { "type": "narration", "speaker": "Narator", "text": "Untuk pertama kalinya setelah bertahun-tahun, gerbang itu sunyi." },
+          { "type": "action", "text": "Tampilkan hadiah {souls} jiwa dan landmark yang kini terbuka." }
+        ]
+      }
+    },
+    {
+      "id": "player.low_health",
+      "status": "future_hook",
+      "trigger": "Ide: saat kesehatan pemain turun di bawah ambang, misalnya 25 persen.",
+      "oncePerSave": false,
+      "example": {
+        "title": "Napas Terakhir",
+        "stage": "Jangan memaksa cutscene; cukup efek suara atau satu baris narasi agar pemain tetap dapat menghindar.",
+        "beats": [
+          { "type": "action", "text": "Suara dunia meredam sesaat; tepi layar menggelap." },
+          { "type": "narration", "speaker": "Narator", "text": "Lututmu goyah. Bara di kejauhan masih menyala." }
+        ]
+      }
+    },
+    {
+      "id": "player.died",
+      "status": "existing_hook",
+      "trigger": "Saat fungsi die menampilkan layar kalah.",
+      "oncePerSave": false,
+      "example": {
+        "title": "Padam Sejenak",
+        "stage": "Tampilkan sebelum layar kalah atau sebagai teks di layar kalah.",
+        "beats": [
+          { "type": "camera", "text": "Turunkan kamera perlahan, lalu fade ke hitam." },
+          { "type": "narration", "speaker": "Narator", "text": "Dunia mengambil napasmu, tetapi api belum melupakan namamu." }
+        ]
+      }
+    },
+    {
+      "id": "player.respawned",
+      "status": "existing_hook",
+      "trigger": "Sesudah pemain kembali di api unggun.",
+      "oncePerSave": false,
+      "example": {
+        "title": "Kembali dari Bara",
+        "stage": "Fade dari hitam di dekat api unggun aktif.",
+        "beats": [
+          { "type": "action", "text": "Pemain menarik napas dan bangkit di dekat {bonfire}." },
+          { "type": "dialogue", "speaker": "Suara dari bara", "text": "Kali ini, ingatlah apa yang hampir merenggutmu." }
+        ]
+      }
+    },
+    {
+      "id": "save.completed",
+      "status": "existing_hook",
+      "trigger": "Sesudah progres berhasil disimpan.",
+      "oncePerSave": false,
+      "example": {
+        "title": "Jejak Terukir",
+        "stage": "Gunakan sebagai teks konfirmasi kecil, bukan cutscene penuh.",
+        "beats": [
+          { "type": "narration", "speaker": "Narator", "text": "Jejakmu tersimpan bersama bara di {bonfire}." }
+        ]
+      }
+    },
+    {
+      "id": "save.loaded",
+      "status": "existing_hook",
+      "trigger": "Sesudah data simpan berhasil dimuat.",
+      "oncePerSave": false,
+      "example": {
+        "title": "Jejak Ditemukan",
+        "stage": "Gunakan sebagai toast singkat saat kembali ke permainan.",
+        "beats": [
+          { "type": "narration", "speaker": "Narator", "text": "Dari api yang sama, perjalananmu berlanjut." }
+        ]
+      }
+    },
+    {
+      "id": "quest.started",
+      "status": "future_hook",
+      "trigger": "Ide untuk quest ketika sistem misi sudah tersedia.",
+      "oncePerSave": true,
+      "example": {
+        "title": "Lonceng di Seberang Sungai",
+        "stage": "Munculkan tujuan baru pada HUD setelah dialog.",
+        "beats": [
+          { "type": "dialogue", "speaker": "Pemburu tua", "text": "Jika lonceng itu berbunyi lagi, para penjaga akan meninggalkan jembatan." },
+          { "type": "choice", "text": "Terima petunjuk", "choices": ["Aku akan mencari lonceng itu.", "Aku belum siap."] },
+          { "type": "action", "text": "Jika diterima, tandai tujuan: Temukan lonceng di Lembah Sungai." }
+        ]
+      }
+    },
+    {
+      "id": "quest.completed",
+      "status": "future_hook",
+      "trigger": "Ide untuk quest ketika pemain menyelesaikan tujuan misi.",
+      "oncePerSave": true,
+      "example": {
+        "title": "Gema Terakhir",
+        "stage": "Tampilkan ketika lonceng dibunyikan atau objektif quest terpenuhi.",
+        "beats": [
+          { "type": "action", "text": "Lonceng berdentang. Kabut di atas jembatan terbelah." },
+          { "type": "narration", "speaker": "Narator", "text": "Suara itu mencapai tempat-tempat yang telah lama kehilangan harapan." },
+          { "type": "action", "text": "Tandai quest selesai dan tampilkan hadiah yang ditentukan." }
+        ]
+      }
+    },
+    {
+      "id": "story.chapter_transition",
+      "status": "future_hook",
+      "trigger": "Ide untuk perpindahan bab setelah tujuan utama area selesai.",
+      "oncePerSave": true,
+      "example": {
+        "title": "Bab II - Di Balik Kabut",
+        "stage": "Fade keluar dari area, tampilkan judul bab, lalu mulai area berikutnya.",
+        "beats": [
+          { "type": "camera", "text": "Panorama lembah mengecil di balik kabut." },
+          { "type": "narration", "speaker": "Narator", "text": "Di balik sungai, abu bergerak melawan arah angin." },
+          { "type": "action", "text": "Tampilkan judul bab berikutnya dan buka jalur menuju area baru." }
+        ]
+      }
+    }
+  ]
+}

@@ -33,7 +33,12 @@ Setiap serangan dan dodge menggunakan stamina. Musuh memberi tanda sebelum menye
 
 [`story-placeholder.json`](./story-placeholder.json) berisi contoh naskah untuk event yang sudah ada di game (mulai/lanjut, penemuan wilayah, api unggun, pertemuan dan kekalahan musuh, kematian/respawn, serta simpan/muat) dan ide event masa depan seperti kesehatan rendah, quest, dan perpindahan bab. Ubah dialog, trigger, dan arahan panggung sesuai cerita yang diinginkan. Nilai seperti `{region}`, `{enemy}`, dan `{bonfire}` adalah placeholder untuk diganti dengan data game saat diintegrasikan.
 
-File tersebut hanya katalog konten: game belum memuat atau memutar cutscene dari JSON itu. `existing_hook` menunjukkan event game yang sudah memiliki alur pemicu terkait; `future_hook` adalah contoh untuk fitur yang belum tersedia.
+Contoh struktur JSON yang dipisah per bab dan pemicu tersedia di folder [`story/`](./story/):
+
+- [`chapter-1.json`](./story/chapter-1.json) dan [`chapter-2.json`](./story/chapter-2.json) menyimpan metadata bab dan adegan/dialog.
+- [`events.json`](./story/events.json) memetakan trigger game beserta syaratnya ke `chapterId` dan `sceneId`.
+
+File-file tersebut hanya contoh konten: game belum memuat atau memutar cutscene dari JSON. `existing_hook` di katalog placeholder menunjukkan event game yang sudah memiliki alur pemicu terkait; `future_hook` adalah contoh untuk fitur yang belum tersedia.
 
 ## Simpan dan muat
 
@@ -55,6 +60,7 @@ Menu awal menampilkan **Lanjutkan** jika data simpan tersedia. Saat bermain, buk
 - `styles.css` — tampilan, tata letak, dan HUD
 - `game3d.js` — renderer WebGL, dunia, kamera, dan logika permainan
 - `story-placeholder.json` — contoh konten event cerita/cutscene untuk referensi integrasi
+- `story/` — contoh JSON bab dan pemetaan event; belum dimuat oleh game
 
 Ukuran dunia, kecepatan, dan parameter pertarungan ada di objek `CONFIG` pada awal `game3d.js`. Posisi api unggun, musuh, jalur, dan sungai juga ditentukan di file itu.
 
@@ -64,5 +70,7 @@ Ukuran dunia, kecepatan, dan parameter pertarungan ada di objek `CONFIG` pada aw
 2. Pastikan ketiga file berada langsung di root ZIP.
 3. Di itch.io, buat proyek bertipe **HTML**, unggah ZIP, lalu tandai agar dimainkan di browser.
 4. Simpan perubahan dan buka halaman proyek untuk memainkan game.
+
+Jika sistem cerita nanti diintegrasikan, sertakan folder `story/` beserta file JSON-nya di ZIP dan muat dengan jalur relatif dari halaman game.
 
 File paket siap unggah yang disediakan bersama proyek: [`abu-terakhir-itchio.zip`](./abu-terakhir-itchio.zip).

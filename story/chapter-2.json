@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "chapterId": "chapter-2",
+  "title": "Sumpah Penjaga Jembatan",
+  "summary": "Di seberang lembah, seorang penjaga masih memegang sumpah kerajaan yang telah runtuh.",
+  "entrySceneId": "awal-bab",
+  "scenes": [
+    {
+      "id": "awal-bab",
+      "title": "Di Balik Kabut",
+      "beats": [
+        {
+          "type": "camera",
+          "text": "Fade dari hitam ke panorama Lembah Sungai. Kamera bergerak menuju Jembatan Tua."
+        },
+        {
+          "type": "narration",
+          "speaker": "Narator",
+          "text": "Di balik sungai, abu bergerak melawan arah angin."
+        },
+        {
+          "type": "dialogue",
+          "speaker": "Suara dari bara",
+          "text": "Jembatan itu masih dijaga. Sumpah mereka bertahan lebih lama daripada kerajaan."
+        }
+      ]
+    },
+    {
+      "id": "penjaga-jatuh",
+      "title": "Gerbang Tanpa Penjaga",
+      "beats": [
+        {
+          "type": "action",
+          "text": "Penjaga Jembatan menurunkan senjatanya. Cahaya redup muncul dari celah zirahnya."
+        },
+        {
+          "type": "dialogue",
+          "speaker": "Penjaga Jembatan",
+          "text": "Akhirnya... aku boleh berhenti menjaga."
+        },
+        {
+          "type": "narration",
+          "speaker": "Narator",
+          "text": "Untuk pertama kalinya setelah bertahun-tahun, jalan itu sunyi."
+        }
+      ]
+    }
+  ]
+}

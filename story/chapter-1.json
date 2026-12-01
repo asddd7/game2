@@ -1,0 +1,63 @@
+{
+  "formatVersion": 1,
+  "chapterId": "chapter-1",
+  "title": "Bara di Rimba Arang",
+  "summary": "Pemain terbangun di dekat api unggun dan mulai mengikuti jalan yang ditelan abu.",
+  "entrySceneId": "opening",
+  "scenes": [
+    {
+      "id": "opening",
+      "title": "Abu yang Terakhir",
+      "beats": [
+        {
+          "type": "camera",
+          "text": "Fade dari hitam. Kamera perlahan mendekati pemain di dekat Perkemahan Tepi Hutan."
+        },
+        {
+          "type": "narration",
+          "speaker": "Narator",
+          "text": "Ketika lonceng terakhir berhenti berbunyi, abu menutupi jalan pulang."
+        },
+        {
+          "type": "dialogue",
+          "speaker": "Suara dari bara",
+          "text": "Jika kau masih mengingat namamu, carilah api yang belum padam."
+        },
+        {
+          "type": "action",
+          "text": "Pemain menoleh ke arah hutan. Kembalikan kendali kepada pemain."
+        }
+      ]
+    },
+    {
+      "id": "rimba-pertama",
+      "title": "Rimba Arang",
+      "beats": [
+        {
+          "type": "camera",
+          "text": "Arahkan kamera sebentar ke pepohonan gelap di depan."
+        },
+        {
+          "type": "narration",
+          "speaker": "Narator",
+          "text": "Rimba Arang. Bahkan daun-daunnya jatuh seperti sisa dari sesuatu yang pernah terbakar."
+        }
+      ]
+    },
+    {
+      "id": "api-unggun-pertama",
+      "title": "Bara di Tengah Sunyi",
+      "beats": [
+        {
+          "type": "action",
+          "text": "Api unggun Perkemahan Tepi Hutan menyala sedikit lebih terang saat pemain mendekat."
+        },
+        {
+          "type": "dialogue",
+          "speaker": "Suara dari bara",
+          "text": "Beristirahatlah. Jalan berikutnya tidak akan menjadi lebih ringan."
+        }
+      ]
+    }
+  ]
+}

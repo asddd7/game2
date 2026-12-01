@@ -1,0 +1,64 @@
+{
+  "formatVersion": 1,
+  "purpose": "Contoh pemetaan trigger game ke adegan di file chapter. Data ini belum dimuat oleh game.",
+  "events": [
+    {
+      "id": "new-game-opening",
+      "trigger": "game.new_game",
+      "oncePerSave": true,
+      "when": {},
+      "scene": {
+        "chapterId": "chapter-1",
+        "sceneId": "opening"
+      }
+    },
+    {
+      "id": "discover-rimba-arang",
+      "trigger": "world.region_discovered",
+      "oncePerSave": true,
+      "when": {
+        "region": "Rimba Arang"
+      },
+      "scene": {
+        "chapterId": "chapter-1",
+        "sceneId": "rimba-pertama"
+      }
+    },
+    {
+      "id": "rest-at-first-bonfire",
+      "trigger": "bonfire.rested",
+      "oncePerSave": false,
+      "when": {
+        "bonfire": "Perkemahan Tepi Hutan"
+      },
+      "scene": {
+        "chapterId": "chapter-1",
+        "sceneId": "api-unggun-pertama"
+      }
+    },
+    {
+      "id": "chapter-two-opening",
+      "trigger": "story.chapter_transition",
+      "oncePerSave": true,
+      "when": {
+        "chapterId": "chapter-2"
+      },
+      "scene": {
+        "chapterId": "chapter-2",
+        "sceneId": "awal-bab"
+      }
+    },
+    {
+      "id": "bridge-guardian-defeated",
+      "trigger": "boss.defeated",
+      "oncePerSave": true,
+      "when": {
+        "enemy": "Penjaga Jembatan"
+      },
+      "scene": {
+        "chapterId": "chapter-2",
+        "sceneId": "penjaga-jatuh"
+      }
+    }
+  ]
+}

@@ -479,7 +479,7 @@ function perspective(fov, aspect, near, far) {
 function lookAt(eye, target) {
   let zx = eye[0]-target[0], zy = eye[1]-target[1], zz = eye[2]-target[2];
   let length = Math.hypot(zx,zy,zz) || 1; zx/=length; zy/=length; zz/=length;
-  let xx = -zz, xy = 0, xz = zx;
+  let xx = zz, xy = 0, xz = -zx;
   length = Math.hypot(xx,xy,xz) || 1; xx/=length; xy/=length; xz/=length;
   const yx = zy*xz-zz*xy, yy = zz*xx-zx*xz, yz = zx*xy-zy*xx;
   return new Float32Array([

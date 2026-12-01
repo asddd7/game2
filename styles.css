@@ -18,8 +18,8 @@ body {
   margin: 0;
   min-height: 100vh;
   display: grid;
-  place-items: center;
-  padding: 28px;
+  place-items: start center;
+  padding: clamp(12px, 2vw, 28px);
   color: var(--ink);
   background:
     radial-gradient(ellipse at 50% 0%, rgba(91, 83, 68, .12), transparent 58%),
@@ -30,17 +30,14 @@ body {
 button, kbd { font: inherit; }
 
 .game-shell {
-  width: min(1440px, 100%);
-  padding: 20px;
-  border: 1px solid rgba(222, 205, 169, .16);
-  border-radius: 12px;
-  background: linear-gradient(150deg, rgba(27, 28, 27, .98), rgba(13, 14, 15, .99));
-  box-shadow: 0 28px 90px rgba(0, 0, 0, .62), inset 0 1px rgba(255,255,255,.025);
+  position: relative;
+  width: min(1220px, 100%);
 }
 
 .topbar, .brand, .hud, .meter-label, .bottom-bar, .controls, .souls-count { display: flex; }
 .topbar, .bottom-bar { align-items: center; justify-content: space-between; }
 .topbar { padding: 2px 2px 18px; }
+.topbar { display: none; }
 .brand { align-items: center; gap: 12px; }
 .brand-mark { color: var(--ember); font-size: 30px; text-shadow: 0 0 18px rgba(211,138,73,.5); }
 .eyebrow, .chapter, .meter-label, .area-name, .controls, .souls-count {
@@ -53,24 +50,24 @@ h1 { margin: 0; font-size: 19px; line-height: 1.1; letter-spacing: .02em; font-w
 .chapter { margin: 0; color: #8d897d; font-size: 10px; }
 .chapter span { color: var(--ember); padding: 0 5px; }
 
-.hud { align-items: center; gap: 24px; padding: 13px 15px; background: rgba(7, 8, 6, .4); border: 1px solid var(--line); border-bottom: 0; border-radius: 7px 7px 0 0; }
-.meter-block { width: min(300px, 34%); }
+.hud { position: absolute; z-index: 4; top: 14px; left: 14px; align-items: center; gap: 14px; width: min(430px, calc(100% - 170px)); padding: 10px 12px; border: 1px solid rgba(218,207,181,.16); border-radius: 6px; background: rgba(9,10,8,.68); box-shadow: 0 8px 26px rgba(0,0,0,.2); backdrop-filter: blur(8px); }
+.meter-block { width: 40%; min-width: 0; }
 .meter-label { justify-content: space-between; margin-bottom: 7px; color: #aba697; font-size: 9px; }
 .meter-label span:last-child { color: #d3cbbb; letter-spacing: .04em; }
-.meter { height: 7px; padding: 1px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); background: #090a08; }
+.meter { height: 6px; padding: 1px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); border-radius: 5px; background: #090a08; }
 .meter-fill { height: 100%; width: 100%; transition: width .14s ease-out; }
 .health-meter .meter-fill { background: linear-gradient(90deg, #86362f, #c65e4c); box-shadow: 0 0 12px rgba(194,76,60,.25); }
 .stamina-meter .meter-fill { background: linear-gradient(90deg, #787b42, #b9bc69); box-shadow: 0 0 12px rgba(169,170,97,.18); }
 .souls-count { align-items: center; gap: 8px; margin-left: auto; font-size: 12px; color: #d4cbb8; letter-spacing: .04em; }
 .souls-count span:first-child { color: var(--ember); font-size: 18px; }
 
-.play-area { position: relative; height: min(74vh, 780px); min-height: 440px; overflow: hidden; border: 1px solid rgba(218, 207, 181, .16); background: #202629; }
+.play-area { position: relative; height: min(60vh, 640px); min-height: 380px; overflow: hidden; border: 1px solid rgba(218, 207, 181, .16); border-radius: 5px; background: #202629; box-shadow: 0 18px 50px rgba(0,0,0,.34); }
 canvas { display: block; width: 100%; height: 100%; }
 .play-area > #game { position: absolute; z-index: 0; inset: 0; }
-.play-area > .minimap { position: absolute; z-index: 3; top: 18px; right: 18px; width: 148px; height: 108px; border: 1px solid rgba(225,215,189,.4); border-radius: 3px; }
+.play-area > .minimap { position: absolute; z-index: 3; top: 14px; right: 14px; width: 116px; height: 84px; border: 1px solid rgba(225,215,189,.32); border-radius: 4px; background: rgba(9,10,8,.68); }
 .canvas-vignette { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7, 9, 12, .18), transparent 32%, transparent 65%, rgba(5, 6, 8, .2)); box-shadow: inset 0 0 120px 30px rgba(5,6,8,.62), inset 0 0 20px rgba(4,5,7,.55); }
 .camera-touch { position: absolute; z-index: 2; inset: 20% 0 0 35%; pointer-events: none; touch-action: none; }
-.area-name { position: absolute; top: 19px; left: 22px; z-index: 3; display: flex; align-items: center; gap: 9px; color: rgba(227,219,198,.62); font-size: 9px; text-shadow: 0 1px 4px #000; pointer-events: none; }
+.area-name { position: absolute; top: 72px; left: 16px; z-index: 3; display: flex; align-items: center; gap: 9px; color: rgba(227,219,198,.68); font-size: 9px; text-shadow: 0 1px 4px #000; pointer-events: none; }
 .area-line { width: 19px; height: 1px; background: var(--ember); }
 .toast { position: absolute; z-index: 4; top: 20px; left: 50%; transform: translate(-50%, -8px); padding: 8px 13px; color: #e2d8c3; border: 1px solid rgba(224, 180, 121, .24); background: rgba(13, 13, 10, .82); font-family: "DM Mono", monospace; font-size: 10px; letter-spacing: .04em; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
@@ -96,7 +93,7 @@ kbd { display: inline-block; min-width: 20px; padding: 3px 5px; text-align: cent
 .death-screen button:hover { background: rgba(140,80,45,.42); }
 .death-screen button span { margin-left: 10px; color: var(--ember); }
 
-.game-menu-button { position: absolute; z-index: 7; top: 138px; right: 18px; padding: 7px 12px; color: #e4dac7; border: 1px solid rgba(228,211,183,.36); border-radius: 4px; background: rgba(18,19,16,.82); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.game-menu-button { position: absolute; z-index: 7; top: 108px; right: 14px; padding: 6px 10px; color: #e4dac7; border: 1px solid rgba(228,211,183,.3); border-radius: 4px; background: rgba(18,19,16,.76); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(6px); }
 .game-menu-button:hover { border-color: var(--ember); background: rgba(105,62,37,.62); }
 .menu-screen { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; padding: 22px; background: radial-gradient(ellipse at 50% 35%, rgba(80,63,45,.34), transparent 58%), rgba(7,8,8,.94); backdrop-filter: blur(7px); }
 .start-screen { z-index: 50; }
@@ -116,24 +113,25 @@ kbd { display: inline-block; min-width: 20px; padding: 3px 5px; text-align: cent
 .menu-button:disabled { opacity: .42; cursor: not-allowed; }
 .menu-status { min-height: 18px; margin: 16px 0 0; color: #9c9688; font-size: 11px; line-height: 1.5; }
 
-.bottom-bar { gap: 20px; padding: 13px 3px 0; }
+.bottom-bar { gap: 16px; padding: 10px 3px 0; }
 .controls { flex-wrap: wrap; gap: 7px 15px; color: #aaa495; font-size: 9px; letter-spacing: .01em; text-transform: none; }
 .controls span { display: inline-flex; align-items: center; gap: 6px; }
 .hint { margin: 0; color: #77766d; font-size: 10px; text-align: right; }
 
 @media (max-width: 650px) {
-  body { padding: 10px; }
-  .game-shell { padding: 12px; }
-  .chapter { display: none; }
-  .hud { gap: 11px; padding: 11px 9px; }
-  .meter-block { width: 38%; }
-  .meter-label { font-size: 8px; }
-  .souls-count { font-size: 10px; }
-  .play-area { height: 62vh; min-height: 330px; }
-  .bottom-bar { align-items: flex-start; flex-direction: column; gap: 10px; }
-  .hint { text-align: left; }
+  body { padding: 8px; }
+  .hud { top: 10px; left: 10px; gap: 8px; width: calc(100% - 122px); padding: 8px; }
+  .meter-block { width: 41%; }
+  .meter-label { margin-bottom: 5px; font-size: 7px; letter-spacing: .06em; }
+  .souls-count { gap: 5px; font-size: 9px; }
+  .souls-count span:first-child { font-size: 14px; }
+  .play-area { height: min(58vh, 500px); min-height: 300px; }
+  .play-area > .minimap { top: 10px; right: 10px; width: 96px; height: 68px; }
+  .area-name { top: 66px; left: 11px; font-size: 8px; }
+  .bottom-bar { align-items: flex-start; flex-direction: column; gap: 7px; padding-top: 8px; }
+  .hint { text-align: left; font-size: 9px; }
   .controls { gap: 7px 10px; }
-  .game-menu-button { top: 138px; right: 12px; }
+  .game-menu-button { top: 86px; right: 10px; padding: 5px 8px; font-size: 8px; }
   .menu-card { padding: 28px 22px; }
 }
 

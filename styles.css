@@ -22,8 +22,8 @@ body {
   padding: 28px;
   color: var(--ink);
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(92, 74, 50, .14), transparent 55%),
-    #0d0e0b;
+    radial-gradient(ellipse at 50% 0%, rgba(91, 83, 68, .12), transparent 58%),
+    #090a0b;
   font-family: Manrope, system-ui, sans-serif;
 }
 
@@ -34,8 +34,8 @@ button, kbd { font: inherit; }
   padding: 20px;
   border: 1px solid rgba(222, 205, 169, .16);
   border-radius: 12px;
-  background: linear-gradient(150deg, rgba(30, 31, 25, .98), rgba(18, 19, 15, .98));
-  box-shadow: 0 28px 90px rgba(0, 0, 0, .55), inset 0 1px rgba(255,255,255,.025);
+  background: linear-gradient(150deg, rgba(27, 28, 27, .98), rgba(13, 14, 15, .99));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .62), inset 0 1px rgba(255,255,255,.025);
 }
 
 .topbar, .brand, .hud, .meter-label, .bottom-bar, .controls, .souls-count { display: flex; }
@@ -64,11 +64,11 @@ h1 { margin: 0; font-size: 19px; line-height: 1.1; letter-spacing: .02em; font-w
 .souls-count { align-items: center; gap: 8px; margin-left: auto; font-size: 12px; color: #d4cbb8; letter-spacing: .04em; }
 .souls-count span:first-child { color: var(--ember); font-size: 18px; }
 
-.play-area { position: relative; height: min(74vh, 780px); min-height: 440px; overflow: hidden; border: 1px solid var(--line); background: #46513e; }
+.play-area { position: relative; height: min(74vh, 780px); min-height: 440px; overflow: hidden; border: 1px solid rgba(218, 207, 181, .16); background: #202629; }
 canvas { display: block; width: 100%; height: 100%; }
 .play-area > #game { position: absolute; inset: 0; }
 .play-area > .minimap { position: absolute; z-index: 1; top: 18px; right: 18px; width: 148px; height: 108px; border: 1px solid rgba(225,215,189,.4); border-radius: 3px; }
-.canvas-vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 95px 26px rgba(5,6,4,.68), inset 0 0 15px rgba(4,5,3,.6); }
+.canvas-vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7, 9, 12, .18), transparent 32%, transparent 65%, rgba(5, 6, 8, .2)); box-shadow: inset 0 0 120px 30px rgba(5,6,8,.62), inset 0 0 20px rgba(4,5,7,.55); }
 .area-name { position: absolute; top: 19px; left: 22px; z-index: 1; display: flex; align-items: center; gap: 9px; color: rgba(227,219,198,.62); font-size: 9px; text-shadow: 0 1px 4px #000; }
 .area-line { width: 19px; height: 1px; background: var(--ember); }
 .toast { position: absolute; z-index: 2; top: 20px; left: 50%; transform: translate(-50%, -8px); padding: 8px 13px; color: #e2d8c3; border: 1px solid rgba(224, 180, 121, .24); background: rgba(13, 13, 10, .82); font-family: "DM Mono", monospace; font-size: 10px; letter-spacing: .04em; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }

@@ -2,7 +2,7 @@
 
 **Abu Terakhir** adalah prototipe action RPG 3D bergaya low-poly dengan dunia terbuka. Jelajahi hutan, lembah sungai, rawa, dan reruntuhan kerajaan; lawan para prajurit abu; lalu temukan api unggun untuk memulihkan diri dan menetapkan titik kembali.
 
-Game memakai WebGL langsung di browser tanpa pustaka 3D atau proses build. Bentuk dunia dibuat dari geometri dan warna prosedural.
+Game memakai WebGL langsung di browser tanpa pustaka 3D atau proses build. Bentuk dunia dibuat dari geometri dan warna prosedural. Renderer menggunakan pencahayaan hemisfer, koreksi warna yang lebih redup, variasi permukaan halus, dan kabut dingin untuk memberi suasana dark fantasy yang lebih sinematik.
 
 ## Memulai
 

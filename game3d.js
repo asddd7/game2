@@ -187,12 +187,14 @@ function createProgram() {
     uniform vec3 u_cameraPosition;
     varying vec3 v_normal;
     varying vec3 v_color;
+    varying vec3 v_worldPosition;
     varying float v_distance;
     void main() {
       vec4 worldPosition = u_model * vec4(a_position, 1.0);
       gl_Position = u_viewProjection * worldPosition;
       v_normal = normalize(mat3(u_model) * a_normal);
       v_color = a_color * u_tint;
+      v_worldPosition = worldPosition.xyz;
       v_distance = distance(worldPosition.xyz, u_cameraPosition);
     }
   `);
@@ -201,13 +203,21 @@ function createProgram() {
     uniform vec3 u_fogColor;
     varying vec3 v_normal;
     varying vec3 v_color;
+    varying vec3 v_worldPosition;
     varying float v_distance;
     void main() {
-      vec3 lightDirection = normalize(vec3(-0.42, 0.86, 0.31));
-      float diffuse = max(dot(normalize(v_normal), lightDirection), 0.0);
-      float lighting = 0.43 + diffuse * 0.73;
-      vec3 litColor = v_color * lighting;
-      float fog = smoothstep(1100.0, 3900.0, v_distance);
+      vec3 normal = normalize(v_normal);
+      vec3 lightDirection = normalize(vec3(-0.48, 0.78, 0.36));
+      float diffuse = max(dot(normal, lightDirection), 0.0);
+      float hemisphere = normal.y * 0.5 + 0.5;
+      vec3 ambient = mix(vec3(0.22, 0.24, 0.27), vec3(0.39, 0.37, 0.33), hemisphere);
+      vec3 litColor = v_color * (ambient + diffuse * vec3(0.58, 0.54, 0.47));
+      float grain = fract(sin(dot(v_worldPosition.xz, vec2(0.013, 0.017))) * 1024.0);
+      litColor *= 0.985 + grain * 0.03;
+      float luminance = dot(litColor, vec3(0.2126, 0.7152, 0.0722));
+      litColor = mix(vec3(luminance), litColor, 0.78);
+      litColor = litColor / (litColor + vec3(0.54));
+      float fog = smoothstep(850.0, 3000.0, v_distance);
       gl_FragColor = vec4(mix(litColor, u_fogColor, fog), 1.0);
     }
   `);
@@ -565,7 +575,7 @@ function drawWorld() {
   gl.useProgram(shaderProgram);
   gl.uniformMatrix4fv(uniformLocations.viewProjection,false,matrix);
   gl.uniform3fv(uniformLocations.cameraPosition,eye);
-  gl.uniform3fv(uniformLocations.fogColor,[.48,.56,.46]);
+  gl.uniform3fv(uniformLocations.fogColor,[.25,.27,.29]);
   gl.uniformMatrix4fv(uniformLocations.model,false,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]));
   gl.uniform3fv(uniformLocations.tint,[1,1,1]);
   bindMesh(staticMesh);
@@ -599,7 +609,7 @@ function drawMinimap() {
 function render() {
   if (!gl || !shaderProgram) return;
   gl.viewport(0,0,canvas.width,canvas.height);
-  gl.clearColor(.48,.56,.46,1);
+  gl.clearColor(.25,.27,.29,1);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   drawWorld();
   drawMinimap();

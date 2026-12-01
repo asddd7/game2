@@ -18,7 +18,17 @@ const CONFIG = {
   enemyAttackRange: 88,
   lockRange: 650,
 };
+const SAVE_KEY = "abu-terakhir-save-v1";
 
+const gameShell = document.querySelector("#game-shell");
+const startScreen = document.querySelector("#start-screen");
+const pauseScreen = document.querySelector("#pause-screen");
+const saveStatus = document.querySelector("#save-status");
+const pauseStatus = document.querySelector("#pause-status");
+const continueButton = document.querySelector("#continue-button");
+const loadGameButton = document.querySelector("#load-game-button");
+const openMenuButton = document.querySelector("#open-menu");
+const resumeButton = document.querySelector("#resume-button");
 const canvas = document.querySelector("#game");
 const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
 const miniCanvas = document.querySelector("#minimap");
@@ -111,6 +121,8 @@ let previousPointerX = 0;
 let joystickPointerId = null;
 let cameraTouchPointerId = null;
 let previousCameraTouchX = 0;
+let gameActive = false;
+let gamePaused = false;
 let staticMesh;
 let dynamicMeshes;
 let shaderProgram;
@@ -148,6 +160,137 @@ function updateHud() {
   healthText.textContent = `${Math.ceil(hp)} / ${CONFIG.playerMaxHealth}`;
   staminaText.textContent = `${Math.floor(player.stamina)} / ${CONFIG.playerMaxStamina}`;
   soulsText.textContent = String(player.souls);
+}
+
+function isValidSaveData(data) {
+  if(!data||typeof data!=="object"||data.version!==1||!data.player||
+     !Array.isArray(data.enemies)||data.enemies.length!==enemySpawns.length||
+     !Number.isInteger(data.activeBonfireIndex)||data.activeBonfireIndex<0||data.activeBonfireIndex>=bonfires.length||
+     !Number.isFinite(data.cameraYawOffset))return false;
+  const savedPlayer=data.player;
+  if(!Number.isFinite(savedPlayer.x)||savedPlayer.x<30||savedPlayer.x>CONFIG.worldWidth-30||
+     !Number.isFinite(savedPlayer.z)||savedPlayer.z<30||savedPlayer.z>CONFIG.worldDepth-30||
+     !Number.isFinite(savedPlayer.yaw)||!Number.isFinite(savedPlayer.health)||savedPlayer.health<=0||savedPlayer.health>CONFIG.playerMaxHealth||
+     !Number.isFinite(savedPlayer.stamina)||savedPlayer.stamina<0||savedPlayer.stamina>CONFIG.playerMaxStamina||
+     !Number.isFinite(savedPlayer.souls)||savedPlayer.souls<0)return false;
+  return data.enemies.every((enemy,index)=>enemy&&typeof enemy.alive==="boolean"&&
+    Number.isFinite(enemy.x)&&enemy.x>=0&&enemy.x<=CONFIG.worldWidth&&
+    Number.isFinite(enemy.z)&&enemy.z>=0&&enemy.z<=CONFIG.worldDepth&&
+    Number.isFinite(enemy.health)&&enemy.health>=0&&enemy.health<=enemySpawns[index].health&&
+    Number.isFinite(enemy.yaw));
+}
+
+function readSaveData() {
+  try{
+    const raw=window.localStorage.getItem(SAVE_KEY);
+    if(raw===null)return {data:null,error:null};
+    const data=JSON.parse(raw);
+    if(!isValidSaveData(data))throw new Error("Format data simpan tidak valid");
+    return {data,error:null};
+  }catch(error){
+    console.error("Gagal membaca data simpan:",error);
+    return {data:null,error};
+  }
+}
+
+function refreshSaveButtons() {
+  const result=readSaveData();
+  continueButton.disabled=!result.data;
+  loadGameButton.disabled=!result.data;
+  saveStatus.textContent=result.error
+    ?"Data simpan tidak dapat dibaca. Mulai baru atau periksa penyimpanan browser."
+    :result.data?"Data simpan tersedia. Pilih Lanjutkan untuk memulihkan progres.":"Belum ada data simpan.";
+  return result;
+}
+
+function restoreSave(data) {
+  Object.assign(player,{
+    x:data.player.x,z:data.player.z,yaw:data.player.yaw,health:data.player.health,
+    stamina:data.player.stamina,souls:data.player.souls,dead:false,
+    attackCooldown:0,attackTimer:0,dodgeTimer:0,dodgeX:0,dodgeZ:-1,invulnerable:0,
+  });
+  activeBonfire=bonfires[data.activeBonfireIndex];
+  enemies=createEnemies();
+  enemies.forEach((enemy,index)=>{
+    const saved=data.enemies[index];
+    enemy.x=saved.x;enemy.z=saved.z;enemy.health=saved.health;enemy.alive=saved.alive;enemy.yaw=saved.yaw;
+  });
+  cameraYawOffset=data.cameraYawOffset;cameraYaw=0;lockedEnemy=null;particles=[];hitStop=0;
+  currentRegion=getRegion(player.x,player.z);areaName.textContent=currentRegion.toUpperCase();
+  deathScreen.hidden=true;updateHud();
+}
+
+function loadSavedGame(confirmReplace) {
+  if(confirmReplace&&!window.confirm("Muat data simpan akan mengganti progres saat ini. Lanjutkan?"))return false;
+  const result=refreshSaveButtons();
+  if(!result.data){
+    pauseStatus.textContent=result.error?"Data simpan tidak dapat dibaca.":"Belum ada data simpan untuk dimuat.";
+    return false;
+  }
+  restoreSave(result.data);
+  startScreen.hidden=true;pauseScreen.hidden=true;gameShell.inert=false;gameActive=true;gamePaused=false;
+  openMenuButton.focus();
+  showToast("Data simpan berhasil dimuat");
+  return true;
+}
+
+function startNewGame() {
+  const result=refreshSaveButtons();
+  if(result.data){
+    if(!window.confirm("Mulai baru akan menghapus data simpan yang ada. Lanjutkan?"))return;
+    try{window.localStorage.removeItem(SAVE_KEY);}
+    catch(error){
+      console.error("Gagal menghapus data simpan lama:",error);
+      saveStatus.textContent="Data lama tidak dapat dihapus. Mulai baru dibatalkan agar save tetap aman.";
+      return;
+    }
+  }
+  Object.assign(player,{
+    x:850,z:740,yaw:0,health:CONFIG.playerMaxHealth,stamina:CONFIG.playerMaxStamina,souls:0,
+    attackCooldown:0,attackTimer:0,dodgeTimer:0,dodgeX:0,dodgeZ:-1,invulnerable:0,dead:false,
+  });
+  activeBonfire=bonfires[0];enemies=createEnemies();particles=[];lockedEnemy=null;hitStop=0;
+  cameraYawOffset=0;cameraYaw=0;currentRegion=getRegion(player.x,player.z);
+  areaName.textContent=currentRegion.toUpperCase();deathScreen.hidden=true;
+  startScreen.hidden=true;gameShell.inert=false;gameActive=true;gamePaused=false;
+  openMenuButton.focus();
+  updateHud();showToast("Jelajahi lembah dan cari api unggun berikutnya");
+}
+
+function pauseGame() {
+  if(!gameActive||gamePaused)return;
+  gamePaused=true;keys.clear();resetJoystick();gameShell.inert=true;pauseScreen.hidden=false;
+  pauseStatus.textContent="";refreshSaveButtons();resumeButton.focus();
+}
+
+function resumeGame() {
+  if(!gamePaused)return;
+  pauseScreen.hidden=true;gamePaused=false;gameShell.inert=false;openMenuButton.focus();
+}
+
+function saveGame() {
+  if(!gamePaused)return;
+  if(player.dead){
+    pauseStatus.textContent="Karakter tumbang. Muat save sebelumnya atau kembali ke api unggun dahulu.";
+    return;
+  }
+  const data={
+    version:1,
+    savedAt:new Date().toISOString(),
+    player:{x:player.x,z:player.z,yaw:player.yaw,health:player.health,stamina:player.stamina,souls:player.souls},
+    activeBonfireIndex:bonfires.indexOf(activeBonfire),
+    cameraYawOffset,
+    enemies:enemies.map(enemy=>({
+      x:enemy.x,z:enemy.z,health:Math.max(0,enemy.health),alive:enemy.alive,yaw:enemy.yaw,
+    })),
+  };
+  try{window.localStorage.setItem(SAVE_KEY,JSON.stringify(data));}
+  catch(error){
+    console.error("Gagal menyimpan permainan:",error);
+    pauseStatus.textContent="Gagal menyimpan. Penyimpanan browser mungkin tidak tersedia.";
+    return;
+  }
+  refreshSaveButtons();pauseStatus.textContent="Progres berhasil disimpan di browser ini.";
 }
 
 function setPlayerDirection(dx, dz) {
@@ -773,6 +916,12 @@ function update(dt) {
 
 function onKeyDown(event) {
   const key=event.key.toLowerCase();
+  if(key==="escape"){
+    event.preventDefault();if(event.repeat)return;
+    if(gamePaused)resumeGame();else pauseGame();
+    return;
+  }
+  if(!gameActive||gamePaused)return;
   if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(key))event.preventDefault();
   keys.add(key);if(event.repeat)return;
   if(key==="j"||key===" ")attack();
@@ -785,6 +934,12 @@ function onKeyDown(event) {
 window.addEventListener("keydown",onKeyDown);
 window.addEventListener("keyup",event=>keys.delete(event.key.toLowerCase()));
 window.addEventListener("blur",()=>{keys.clear();resetJoystick();cameraTouchPointerId=null;draggingCamera=false;});
+document.querySelector("#new-game-button").addEventListener("click",startNewGame);
+continueButton.addEventListener("click",()=>loadSavedGame(false));
+openMenuButton.addEventListener("click",pauseGame);
+resumeButton.addEventListener("click",resumeGame);
+document.querySelector("#save-game-button").addEventListener("click",saveGame);
+loadGameButton.addEventListener("click",()=>loadSavedGame(true));
 virtualStick.addEventListener("pointerdown",event=>{
   event.preventDefault();joystickPointerId=event.pointerId;virtualStick.setPointerCapture(event.pointerId);updateJoystick(event);
 });
@@ -831,24 +986,30 @@ document.querySelector("#respawn-button").addEventListener("click",respawn);
 
 function frame(timestamp) {
   const dt=Math.min((timestamp-lastTime)/1000||0,.033);lastTime=timestamp;
-  if(hitStop>0)hitStop=Math.max(0,hitStop-dt);else update(dt);
+  if(gameActive&&!gamePaused){
+    if(hitStop>0)hitStop=Math.max(0,hitStop-dt);else update(dt);
+  }
   render();requestAnimationFrame(frame);
 }
 
 function start() {
-  if(!initRenderer())return;
+  if(!initRenderer()){
+    saveStatus.textContent="Renderer 3D gagal dimulai. Coba browser modern dengan WebGL aktif.";
+    return;
+  }
   resize();
   resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas);
   gl.useProgram(shaderProgram);
   document.querySelector("#hint").textContent=touchMode
     ?"Joystick kiri untuk bergerak; geser area kanan untuk kamera, gunakan tombol aksi di kanan."
     :"Klik kanan + geser untuk memutar kamera; Q mengunci lawan terdekat.";
-  updateHud();showToast("Jelajahi lembah dan cari api unggun berikutnya");
+  updateHud();refreshSaveButtons();gameShell.inert=true;gameActive=false;gamePaused=false;
+  document.querySelector("#new-game-button").focus();
   requestAnimationFrame(frame);
 }
 
 try { start(); }
 catch (error) {
   console.error("Gagal memulai renderer 3D:",error);
-  document.querySelector("#hint").textContent="Renderer 3D gagal dimulai. Coba buka game di browser modern dengan WebGL aktif.";
+  saveStatus.textContent="Renderer 3D gagal dimulai. Coba browser modern dengan WebGL aktif.";
 }

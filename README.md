@@ -7,8 +7,9 @@ Game memakai WebGL langsung di browser tanpa pustaka 3D atau proses build. Bentu
 ## Memulai
 
 1. Buka `index.html` di browser modern dengan WebGL aktif.
-2. Jelajahi peta dengan `W A S D` atau tombol panah.
-3. Ikuti jalur tanah, cari landmark, dan istirahat di api unggun yang tersebar di dunia.
+2. Dari halaman awal, pilih **Mulai Baru** atau **Lanjutkan** jika sudah memiliki data simpan.
+3. Jelajahi peta dengan `W A S D` atau tombol panah.
+4. Ikuti jalur tanah, cari landmark, dan istirahat di api unggun yang tersebar di dunia.
 
 ## Kontrol
 
@@ -21,10 +22,16 @@ Game memakai WebGL langsung di browser tanpa pustaka 3D atau proses build. Bentu
 | `Shift` | Dodge; jika diam, dodge ke arah hadap |
 | `E` | Beristirahat di api unggun terdekat |
 | `Enter` | Kembali setelah kalah |
+| `Escape` atau tombol **Menu** | Membuka menu permainan |
+| Menu permainan | Simpan atau muat progres |
 | Layar sentuh | Joystick kiri untuk bergerak; geser area kanan untuk memutar kamera |
 | Tombol layar | Serang, dodge, kunci target, dan beristirahat saat dekat api unggun |
 
 Setiap serangan dan dodge menggunakan stamina. Musuh memberi tanda sebelum menyerang, jadi perhatikan waktu untuk menghindar atau membalas.
+
+## Simpan dan muat
+
+Menu awal menampilkan **Lanjutkan** jika data simpan tersedia. Saat bermain, buka menu dengan `Escape` atau tombol **Menu**, lalu pilih **Simpan** atau **Muat Simpanan**. Data disimpan dalam satu slot `localStorage` pada browser dan perangkat yang digunakan; data tidak tersinkron ke perangkat lain.
 
 ## Isi dunia
 

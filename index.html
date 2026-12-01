@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="game-shell">
+  <main id="game-shell" class="game-shell" inert>
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">✦</span>
@@ -35,6 +35,7 @@
     <section class="play-area" aria-label="Dunia permainan">
       <canvas id="game" aria-label="Dunia Abu Terakhir"></canvas>
       <div id="camera-touch" class="camera-touch" aria-label="Geser untuk memutar kamera"></div>
+      <button id="open-menu" class="game-menu-button" type="button" aria-label="Buka menu permainan">Menu</button>
       <canvas id="minimap" class="minimap" aria-label="Minimap dunia"></canvas>
       <div id="toast" class="toast" aria-live="polite"></div>
       <div class="area-name"><span class="area-line"></span><span id="area-name-text">RIMBA ARANG</span></div>
@@ -79,6 +80,31 @@
       <p class="hint" id="hint">Putar kamera dengan klik kanan; tekan Q untuk mengunci lawan terdekat.</p>
     </footer>
   </main>
+  <section id="start-screen" class="menu-screen start-screen" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="menu-card">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <p class="eyebrow">ACTION RPG 3D · DUNIA TERBUKA</p>
+      <h1 id="start-title">Abu Terakhir</h1>
+      <p class="menu-description">Jelajahi kerajaan yang runtuh, hadapi para penjaga, dan temukan api unggun.</p>
+      <div class="menu-actions">
+        <button id="new-game-button" class="menu-button primary" type="button">Mulai Baru</button>
+        <button id="continue-button" class="menu-button secondary" type="button" disabled>Lanjutkan</button>
+      </div>
+      <p id="save-status" class="menu-status" aria-live="polite">Memeriksa data simpan...</p>
+    </div>
+  </section>
+  <section id="pause-screen" class="menu-screen pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+    <div class="menu-card">
+      <p class="eyebrow">PERJALANANMU</p>
+      <h2 id="pause-title">Menu Permainan</h2>
+      <div class="menu-actions">
+        <button id="resume-button" class="menu-button primary" type="button">Lanjut Bermain</button>
+        <button id="save-game-button" class="menu-button secondary" type="button">Simpan</button>
+        <button id="load-game-button" class="menu-button secondary" type="button" disabled>Muat Simpanan</button>
+      </div>
+      <p id="pause-status" class="menu-status" aria-live="polite"></p>
+    </div>
+  </section>
   <script src="game3d.js"></script>
 </body>
 </html>

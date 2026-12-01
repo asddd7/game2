@@ -96,6 +96,26 @@ kbd { display: inline-block; min-width: 20px; padding: 3px 5px; text-align: cent
 .death-screen button:hover { background: rgba(140,80,45,.42); }
 .death-screen button span { margin-left: 10px; color: var(--ember); }
 
+.game-menu-button { position: absolute; z-index: 7; top: 138px; right: 18px; padding: 7px 12px; color: #e4dac7; border: 1px solid rgba(228,211,183,.36); border-radius: 4px; background: rgba(18,19,16,.82); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.game-menu-button:hover { border-color: var(--ember); background: rgba(105,62,37,.62); }
+.menu-screen { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; padding: 22px; background: radial-gradient(ellipse at 50% 35%, rgba(80,63,45,.34), transparent 58%), rgba(7,8,8,.94); backdrop-filter: blur(7px); }
+.start-screen { z-index: 50; }
+.menu-screen[hidden] { display: none; }
+.menu-card { width: min(430px, 100%); padding: 34px 32px; border: 1px solid rgba(222,205,169,.2); border-radius: 8px; background: linear-gradient(150deg, rgba(28,28,25,.98), rgba(13,14,14,.99)); box-shadow: 0 24px 80px rgba(0,0,0,.62), inset 0 1px rgba(255,255,255,.03); text-align: center; }
+.menu-card > .brand-mark { display: block; margin-bottom: 12px; }
+.menu-card .eyebrow { color: #a79b83; letter-spacing: .18em; }
+.menu-card h1, .menu-card h2 { margin: 0; color: var(--ink); font-weight: 700; }
+.menu-card h1 { font-size: clamp(30px, 7vw, 42px); }
+.menu-card h2 { font-size: 25px; }
+.menu-description { margin: 13px 0 24px; color: #aaa495; font-size: 13px; line-height: 1.65; }
+.menu-actions { display: grid; gap: 9px; margin-top: 24px; }
+.menu-button { min-height: 44px; padding: 10px 16px; border: 1px solid rgba(224,211,186,.25); border-radius: 4px; color: #e6e0d2; background: rgba(255,255,255,.035); cursor: pointer; font-size: 12px; letter-spacing: .04em; }
+.menu-button:hover:not(:disabled) { border-color: rgba(211,138,73,.72); background: rgba(105,62,37,.25); }
+.menu-button.primary { border-color: rgba(211,138,73,.62); background: linear-gradient(110deg, rgba(125,75,42,.8), rgba(74,49,32,.8)); }
+.menu-button.primary:hover:not(:disabled) { background: linear-gradient(110deg, rgba(151,88,47,.9), rgba(91,58,36,.9)); }
+.menu-button:disabled { opacity: .42; cursor: not-allowed; }
+.menu-status { min-height: 18px; margin: 16px 0 0; color: #9c9688; font-size: 11px; line-height: 1.5; }
+
 .bottom-bar { gap: 20px; padding: 13px 3px 0; }
 .controls { flex-wrap: wrap; gap: 7px 15px; color: #aaa495; font-size: 9px; letter-spacing: .01em; text-transform: none; }
 .controls span { display: inline-flex; align-items: center; gap: 6px; }
@@ -113,6 +133,8 @@ kbd { display: inline-block; min-width: 20px; padding: 3px 5px; text-align: cent
   .bottom-bar { align-items: flex-start; flex-direction: column; gap: 10px; }
   .hint { text-align: left; }
   .controls { gap: 7px 10px; }
+  .game-menu-button { top: 138px; right: 12px; }
+  .menu-card { padding: 28px 22px; }
 }
 
 @media (pointer: coarse) {

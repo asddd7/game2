@@ -21,6 +21,8 @@ Game memakai WebGL langsung di browser tanpa pustaka 3D atau proses build. Bentu
 | `Shift` | Dodge; jika diam, dodge ke arah hadap |
 | `E` | Beristirahat di api unggun terdekat |
 | `Enter` | Kembali setelah kalah |
+| Layar sentuh | Joystick kiri untuk bergerak; geser area kanan untuk memutar kamera |
+| Tombol layar | Serang, dodge, kunci target, dan beristirahat saat dekat api unggun |
 
 Setiap serangan dan dodge menggunakan stamina. Musuh memberi tanda sebelum menyerang, jadi perhatikan waktu untuk menghindar atau membalas.
 

@@ -32,7 +32,14 @@ const prompt = document.querySelector("#prompt");
 const toast = document.querySelector("#toast");
 const deathScreen = document.querySelector("#death-screen");
 const areaName = document.querySelector("#area-name-text");
+const virtualStick = document.querySelector("#virtual-stick");
+const stickKnob = document.querySelector("#stick-knob");
+const cameraTouch = document.querySelector("#camera-touch");
+const touchLockButton = document.querySelector("#touch-lock");
+const touchRestButton = document.querySelector("#touch-rest");
+const touchMode = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
 const keys = new Set();
+const joystickInput = {x: 0, z: 0};
 
 const bonfires = [
   { x: 850, z: 820, name: "Perkemahan Tepi Hutan" },
@@ -101,6 +108,9 @@ let cameraY = 150;
 let cameraZ = player.z + cameraDistance;
 let draggingCamera = false;
 let previousPointerX = 0;
+let joystickPointerId = null;
+let cameraTouchPointerId = null;
+let previousCameraTouchX = 0;
 let staticMesh;
 let dynamicMeshes;
 let shaderProgram;
@@ -616,12 +626,40 @@ function render() {
 }
 
 function getMovement() {
-  const horizontal=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft"));
-  const vertical=Number(keys.has("s")||keys.has("arrowdown"))-Number(keys.has("w")||keys.has("arrowup"));
-  const length=Math.hypot(horizontal,vertical)||1;
-  const x=horizontal/length,z=vertical/length;
+  const horizontal=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft"))+joystickInput.x;
+  const vertical=Number(keys.has("s")||keys.has("arrowdown"))-Number(keys.has("w")||keys.has("arrowup"))+joystickInput.z;
+  const length=Math.hypot(horizontal,vertical);
+  const scale=length>1?1/length:1;
+  const x=horizontal*scale,z=vertical*scale;
   const c=Math.cos(cameraYaw),s=Math.sin(cameraYaw);
   return {x:x*c-z*s,z:x*s+z*c};
+}
+
+function hasMovementInput() {
+  return joystickInput.x!==0||joystickInput.z!==0||
+    keys.has("w")||keys.has("a")||keys.has("s")||keys.has("d")||
+    keys.has("arrowup")||keys.has("arrowleft")||keys.has("arrowdown")||keys.has("arrowright");
+}
+
+function updateJoystick(event) {
+  const rect=virtualStick.getBoundingClientRect();
+  const radius=rect.width/2-stickKnob.offsetWidth/2;
+  let dx=event.clientX-(rect.left+rect.width/2),dy=event.clientY-(rect.top+rect.height/2);
+  const distance=Math.hypot(dx,dy);
+  if(distance>radius){dx=dx/distance*radius;dy=dy/distance*radius;}
+  const magnitude=Math.hypot(dx,dy)/radius;
+  if(magnitude<.08){joystickInput.x=0;joystickInput.z=0;}
+  else{
+    const adjusted=(magnitude-.08)/.92;
+    joystickInput.x=dx/radius/magnitude*adjusted;
+    joystickInput.z=dy/radius/magnitude*adjusted;
+  }
+  stickKnob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
+}
+
+function resetJoystick() {
+  joystickPointerId=null;joystickInput.x=0;joystickInput.z=0;
+  stickKnob.style.transform="translate(-50%,-50%)";
 }
 
 function attack() {
@@ -647,8 +685,7 @@ function dodge() {
   if(player.stamina<CONFIG.dodgeCost){showToast("Stamina tidak cukup");return;}
   player.stamina-=CONFIG.dodgeCost;player.dodgeTimer=CONFIG.dodgeDuration;player.invulnerable=.36;
   let move=getMovement();
-  if(!keys.has("w")&&!keys.has("a")&&!keys.has("s")&&!keys.has("d")&&
-     !keys.has("arrowup")&&!keys.has("arrowleft")&&!keys.has("arrowdown")&&!keys.has("arrowright")){
+  if(!hasMovementInput()){
     move={x:Math.sin(player.yaw),z:-Math.cos(player.yaw)};
   }
   player.dodgeX=move.x;player.dodgeZ=move.z;
@@ -726,7 +763,9 @@ function update(dt) {
     cameraYawOffset+=diff*(1-Math.exp(-dt*5.6));
   }
   const nearby=bonfires.find(f=>distance(player,f)<112);
-  prompt.innerHTML=nearby?`<kbd>E</kbd> Beristirahat · ${nearby.name}`:"";
+  touchRestButton.disabled=!nearby;
+  prompt.innerHTML=nearby?(touchMode?`Sentuh Api untuk beristirahat · ${nearby.name}`:`<kbd>E</kbd> Beristirahat · ${nearby.name}`):"";
+  touchLockButton.classList.toggle("active",Boolean(lockedEnemy));
   const region=getRegion(player.x,player.z);
   if(region!==currentRegion){currentRegion=region;areaName.textContent=region.toUpperCase();showToast(`Wilayah ditemukan · ${region}`);}
   updateHud();
@@ -745,7 +784,37 @@ function onKeyDown(event) {
 
 window.addEventListener("keydown",onKeyDown);
 window.addEventListener("keyup",event=>keys.delete(event.key.toLowerCase()));
-window.addEventListener("blur",()=>keys.clear());
+window.addEventListener("blur",()=>{keys.clear();resetJoystick();cameraTouchPointerId=null;draggingCamera=false;});
+virtualStick.addEventListener("pointerdown",event=>{
+  event.preventDefault();joystickPointerId=event.pointerId;virtualStick.setPointerCapture(event.pointerId);updateJoystick(event);
+});
+virtualStick.addEventListener("pointermove",event=>{
+  if(event.pointerId===joystickPointerId)updateJoystick(event);
+});
+virtualStick.addEventListener("pointerup",event=>{if(event.pointerId===joystickPointerId)resetJoystick();});
+virtualStick.addEventListener("pointercancel",event=>{if(event.pointerId===joystickPointerId)resetJoystick();});
+virtualStick.addEventListener("lostpointercapture",event=>{if(event.pointerId===joystickPointerId)resetJoystick();});
+cameraTouch.addEventListener("pointerdown",event=>{
+  if(event.pointerType!=="touch"||cameraTouchPointerId!==null)return;
+  event.preventDefault();cameraTouchPointerId=event.pointerId;previousCameraTouchX=event.clientX;cameraTouch.setPointerCapture(event.pointerId);
+});
+cameraTouch.addEventListener("pointermove",event=>{
+  if(event.pointerId!==cameraTouchPointerId)return;
+  const delta=event.clientX-previousCameraTouchX;previousCameraTouchX=event.clientX;
+  if(!lockedEnemy)cameraYawOffset+=delta*.006;
+});
+cameraTouch.addEventListener("pointerup",event=>{if(event.pointerId===cameraTouchPointerId)cameraTouchPointerId=null;});
+cameraTouch.addEventListener("pointercancel",event=>{if(event.pointerId===cameraTouchPointerId)cameraTouchPointerId=null;});
+document.querySelectorAll(".touch-action").forEach(button=>{
+  button.addEventListener("pointerdown",event=>{
+    event.preventDefault();event.stopPropagation();
+    const action=button.dataset.action;
+    if(action==="attack")attack();
+    if(action==="dodge")dodge();
+    if(action==="lock")toggleLock();
+    if(action==="rest")restAtBonfire();
+  });
+});
 canvas.addEventListener("pointerdown",event=>{
   if(event.button!==2)return;
   draggingCamera=true;previousPointerX=event.clientX;canvas.setPointerCapture(event.pointerId);
@@ -771,7 +840,9 @@ function start() {
   resize();
   resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas);
   gl.useProgram(shaderProgram);
-  document.querySelector("#hint").textContent="Klik kanan + geser untuk memutar kamera; Q mengunci lawan terdekat.";
+  document.querySelector("#hint").textContent=touchMode
+    ?"Joystick kiri untuk bergerak; geser area kanan untuk kamera, gunakan tombol aksi di kanan."
+    :"Klik kanan + geser untuk memutar kamera; Q mengunci lawan terdekat.";
   updateHud();showToast("Jelajahi lembah dan cari api unggun berikutnya");
   requestAnimationFrame(frame);
 }

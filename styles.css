@@ -66,17 +66,28 @@ h1 { margin: 0; font-size: 19px; line-height: 1.1; letter-spacing: .02em; font-w
 
 .play-area { position: relative; height: min(74vh, 780px); min-height: 440px; overflow: hidden; border: 1px solid rgba(218, 207, 181, .16); background: #202629; }
 canvas { display: block; width: 100%; height: 100%; }
-.play-area > #game { position: absolute; inset: 0; }
-.play-area > .minimap { position: absolute; z-index: 1; top: 18px; right: 18px; width: 148px; height: 108px; border: 1px solid rgba(225,215,189,.4); border-radius: 3px; }
-.canvas-vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7, 9, 12, .18), transparent 32%, transparent 65%, rgba(5, 6, 8, .2)); box-shadow: inset 0 0 120px 30px rgba(5,6,8,.62), inset 0 0 20px rgba(4,5,7,.55); }
-.area-name { position: absolute; top: 19px; left: 22px; z-index: 1; display: flex; align-items: center; gap: 9px; color: rgba(227,219,198,.62); font-size: 9px; text-shadow: 0 1px 4px #000; }
+.play-area > #game { position: absolute; z-index: 0; inset: 0; }
+.play-area > .minimap { position: absolute; z-index: 3; top: 18px; right: 18px; width: 148px; height: 108px; border: 1px solid rgba(225,215,189,.4); border-radius: 3px; }
+.canvas-vignette { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7, 9, 12, .18), transparent 32%, transparent 65%, rgba(5, 6, 8, .2)); box-shadow: inset 0 0 120px 30px rgba(5,6,8,.62), inset 0 0 20px rgba(4,5,7,.55); }
+.camera-touch { position: absolute; z-index: 2; inset: 20% 0 0 35%; pointer-events: none; touch-action: none; }
+.area-name { position: absolute; top: 19px; left: 22px; z-index: 3; display: flex; align-items: center; gap: 9px; color: rgba(227,219,198,.62); font-size: 9px; text-shadow: 0 1px 4px #000; pointer-events: none; }
 .area-line { width: 19px; height: 1px; background: var(--ember); }
-.toast { position: absolute; z-index: 2; top: 20px; left: 50%; transform: translate(-50%, -8px); padding: 8px 13px; color: #e2d8c3; border: 1px solid rgba(224, 180, 121, .24); background: rgba(13, 13, 10, .82); font-family: "DM Mono", monospace; font-size: 10px; letter-spacing: .04em; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
+.toast { position: absolute; z-index: 4; top: 20px; left: 50%; transform: translate(-50%, -8px); padding: 8px 13px; color: #e2d8c3; border: 1px solid rgba(224, 180, 121, .24); background: rgba(13, 13, 10, .82); font-family: "DM Mono", monospace; font-size: 10px; letter-spacing: .04em; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
-.prompt { position: absolute; z-index: 2; left: 50%; bottom: 20px; transform: translateX(-50%); color: #dfd5c0; font-family: "DM Mono", monospace; font-size: 10px; letter-spacing: .03em; text-shadow: 0 2px 5px #000; white-space: nowrap; }
+.prompt { position: absolute; z-index: 4; left: 50%; bottom: 20px; transform: translateX(-50%); color: #dfd5c0; font-family: "DM Mono", monospace; font-size: 10px; letter-spacing: .03em; text-shadow: 0 2px 5px #000; white-space: nowrap; pointer-events: none; }
 .prompt kbd { color: var(--ember); border-color: rgba(211,138,73,.5); }
 kbd { display: inline-block; min-width: 20px; padding: 3px 5px; text-align: center; color: #cfc8b7; border: 1px solid rgba(230,224,210,.2); border-radius: 3px; background: rgba(5,6,5,.55); font-family: "DM Mono", monospace; font-size: 9px; box-shadow: 0 1px rgba(255,255,255,.06); }
-.death-screen { position: absolute; z-index: 3; inset: 0; display: grid; align-content: center; justify-items: center; gap: 8px; background: rgba(10, 10, 8, .83); text-align: center; }
+.touch-controls { position: absolute; z-index: 5; inset: 0; display: none; pointer-events: none; user-select: none; }
+.virtual-stick { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: max(16px, env(safe-area-inset-left)); width: 122px; height: 122px; border: 1px solid rgba(226,216,195,.28); border-radius: 50%; background: rgba(12,14,13,.4); box-shadow: inset 0 0 22px rgba(220,210,190,.08); pointer-events: auto; touch-action: none; }
+.stick-knob { position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; border: 1px solid rgba(235,220,192,.58); border-radius: 50%; background: rgba(179,126,79,.44); box-shadow: 0 2px 12px rgba(0,0,0,.4); transform: translate(-50%,-50%); }
+.touch-actions { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(2, 58px); gap: 8px; pointer-events: none; }
+.touch-action { display: flex; width: 58px; height: 58px; padding: 4px 2px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #e4dac7; border: 1px solid rgba(228,211,183,.36); border-radius: 50%; background: rgba(18,19,16,.78); box-shadow: 0 2px 9px rgba(0,0,0,.35); pointer-events: auto; touch-action: none; }
+.touch-action span { font-family: "DM Mono", monospace; font-size: 12px; font-weight: 600; }
+.touch-action small { color: #b7ad9c; font-size: 8px; }
+.touch-action[data-action="dodge"] span { font-size: 7px; }
+.touch-action:active, .touch-action.active { border-color: var(--ember); background: rgba(105,62,37,.78); }
+.touch-action:disabled { opacity: .38; }
+.death-screen { position: absolute; z-index: 6; inset: 0; display: grid; align-content: center; justify-items: center; gap: 8px; background: rgba(10, 10, 8, .83); text-align: center; }
 .death-screen[hidden] { display: none; }
 .death-screen .eyebrow { margin: 0; color: #c47b53; letter-spacing: .2em; }
 .death-screen h2 { margin: 0; font-size: clamp(23px, 4vw, 34px); font-weight: 600; }
@@ -102,4 +113,20 @@ kbd { display: inline-block; min-width: 20px; padding: 3px 5px; text-align: cent
   .bottom-bar { align-items: flex-start; flex-direction: column; gap: 10px; }
   .hint { text-align: left; }
   .controls { gap: 7px 10px; }
+}
+
+@media (pointer: coarse) {
+  .play-area, #game { touch-action: none; }
+  .camera-touch { pointer-events: auto; }
+  .touch-controls { display: block; }
+  .controls { display: none; }
+}
+
+@media (max-width: 650px) {
+  .touch-controls { display: block; }
+  .controls { display: none; }
+}
+
+@media (pointer: coarse), (max-width: 650px) {
+  .prompt { bottom: 148px; width: 100%; padding: 0 12px; box-sizing: border-box; text-align: center; white-space: normal; }
 }

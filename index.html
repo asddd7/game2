@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11120f">
   <title>Abu Terakhir — dunia terbuka</title>
   <link rel="stylesheet" href="styles.css">
@@ -34,10 +34,30 @@
 
     <section class="play-area" aria-label="Dunia permainan">
       <canvas id="game" aria-label="Dunia Abu Terakhir"></canvas>
+      <div id="camera-touch" class="camera-touch" aria-label="Geser untuk memutar kamera"></div>
       <canvas id="minimap" class="minimap" aria-label="Minimap dunia"></canvas>
       <div id="toast" class="toast" aria-live="polite"></div>
       <div class="area-name"><span class="area-line"></span><span id="area-name-text">RIMBA ARANG</span></div>
       <div id="prompt" class="prompt" aria-live="polite"></div>
+      <div id="touch-controls" class="touch-controls" aria-label="Kontrol sentuh">
+        <div id="virtual-stick" class="virtual-stick" role="application" aria-label="Joystick virtual">
+          <span id="stick-knob" class="stick-knob"></span>
+        </div>
+        <div class="touch-actions">
+          <button type="button" class="touch-action" data-action="attack" aria-label="Serang">
+            <span>J</span><small>Serang</small>
+          </button>
+          <button type="button" class="touch-action" data-action="dodge" aria-label="Dodge">
+            <span>SHIFT</span><small>Dodge</small>
+          </button>
+          <button type="button" id="touch-lock" class="touch-action" data-action="lock" aria-label="Kunci target">
+            <span>Q</span><small>Kunci</small>
+          </button>
+          <button type="button" id="touch-rest" class="touch-action" data-action="rest" aria-label="Beristirahat di api unggun" disabled>
+            <span>E</span><small>Api</small>
+          </button>
+        </div>
+      </div>
       <div id="death-screen" class="death-screen" hidden>
         <p class="eyebrow">NYALAMU MEREDUP</p>
         <h2>Jatuh dalam kegelapan</h2>
